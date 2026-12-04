@@ -20,7 +20,7 @@ data "aws_iam_policy_document" "github_assume_role" {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
       values = [
-        "repo:ElijahDavids/cloud-portfolio:ref:refs/heads/main"
+        "repo:ElijahDavids@189085406/cloud-portfolio@1439493912:ref:refs/heads/main"
       ]
     }
   }
