@@ -13,12 +13,34 @@ yarn-error.log*
 pnpm-debug.log*
 
 
-# environment variables
+# Environment variables
 .env
-.env.production
+.env.*
+!.env.example
 
 # macOS-specific files
 .DS_Store
 
 # jetbrains setting folder
 .idea/
+
+# Terraform
+**/.terraform/*
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfvars.json
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Terraform plan and sensitive files
+*.tfplan
+*.pem
+*.key
+.terraformrc
+terraform.rc
