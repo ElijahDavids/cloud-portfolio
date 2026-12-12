@@ -1,4 +1,3 @@
-
 ---
 import "../styles/global.css";
 import DeveloperStatus from "../components/DeveloperStatus.astro";
@@ -6,7 +5,7 @@ import DeveloperStatus from "../components/DeveloperStatus.astro";
 const skills = [
   {
     category: "Cloud & Infrastructure",
-    items: ["AWS", "EC2", "S3", "IAM", "VPC", "Lambda"],
+    items: ["AWS", "EC2", "S3", "IAM", "VPC", "Lambda", "CloudFront", "ACM", "CloudWatch", "SNS", "Route 53"],
   },
   {
     category: "Networking",
@@ -14,7 +13,7 @@ const skills = [
   },
   {
     category: "Development & Tools",
-    items: ["Python", "Java", "C", "Git", "HTML", "CSS"],
+    items: ["Python", "Java", "C", "Git", "HTML", "CSS", "Terraform", "GitHub Actions", "AWS CLI"],
   },
 ];
 
@@ -149,9 +148,9 @@ const certifications = [
                 >
                   Contact Me
                 </a>
-                
+
                 <!-- RESUME BUTTON -->
-                <a             
+                <a
 href="/Elijah_Davids_Resume.pdf"
   target="_blank"
   rel="noopener noreferrer"
@@ -211,65 +210,136 @@ href="/Elijah_Davids_Resume.pdf"
           problem-solving, and cloud engineering journey.
         </p>
 
-        <article
-          class="project-card-animated gradient-border mt-10 rounded-xl p-8 md:p-10"
-        >
-          <div class="flex flex-wrap items-center justify-between gap-4">
-            <p class="font-mono text-sm text-sky-400">
-              PROJECT 001 / WEB DEVELOPMENT
-            </p>
 
-            <span
-              class="rounded-full border border-sky-400/30 bg-sky-400/10 px-3 py-1 text-xs font-medium text-sky-300"
-            >
-              Deployed
-            </span>
-          </div>
+<!-- PROJECT 002 — FEATURED -->
+<article
+  class="project-card-animated gradient-border mt-10 rounded-xl p-8 md:p-10"
+>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <p class="font-mono text-sm text-sky-400">
+      PROJECT 002 / CLOUD INFRASTRUCTURE & DEVOPS
+    </p>
 
-          <h3 class="mt-5 text-2xl font-bold md:text-3xl">
-            Personal Portfolio & Deployment Pipeline
-          </h3>
+    <span
+      class="rounded-full border border-emerald-400/30 bg-emerald-400/10 px-3 py-1 text-xs font-medium text-emerald-300"
+    >
+      Production
+    </span>
+  </div>
 
-          <p class="mt-4 max-w-2xl leading-7 text-slate-400">
-            Designed and developed a responsive professional portfolio
-            using Astro and Tailwind CSS. Implemented automated deployments
-            through GitHub and Vercel, with custom-domain DNS management
-            through Cloudflare.
-          </p>
+  <h3 class="mt-5 text-2xl font-bold md:text-3xl">
+    AWS Cloud Migration & Infrastructure Automation
+  </h3>
 
-          <div class="mt-6 flex flex-wrap gap-2">
-            {[
-              "Astro",
-              "Tailwind CSS",
-              "Git",
-              "GitHub",
-              "Vercel",
-              "Cloudflare",
-            ].map((tech) => (
-              <span class="rounded-md bg-sky-400/10 px-3 py-2 text-sm text-sky-300">
-                {tech}
-              </span>
-            ))}
-          </div>
+  <p class="mt-4 max-w-3xl leading-7 text-slate-400">
+    Migrated an existing Astro portfolio from Vercel to AWS,
+    provisioning secure cloud infrastructure with Terraform.
+    Implemented automated deployments using GitHub Actions
+    and IAM OIDC, remote state locking, production monitoring,
+    and independent availability checks.
+  </p>
 
-          <div class="mt-8 flex flex-wrap gap-4">
-            <a
-              href="/projects/cloud-portfolio"
-              class="gradient-hover inline-flex items-center rounded-lg bg-sky-400 px-6 py-3 font-semibold text-slate-950"
-            >
-              Read Case Study →
-            </a>
+  <div class="mt-6 flex flex-wrap gap-2">
+    {[
+      "AWS",
+      "Terraform",
+      "Amazon S3",
+      "CloudFront",
+      "ACM",
+      "IAM / OIDC",
+      "GitHub Actions",
+      "CloudWatch",
+      "SNS",
+      "Route 53",
+      "Cloudflare",
+    ].map((tech) => (
+      <span class="rounded-md bg-sky-400/10 px-3 py-2 text-sm text-sky-300">
+        {tech}
+      </span>
+    ))}
+  </div>
 
-            <a
-              href="https://github.com/ElijahDavids/cloud-portfolio"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="secondary-button inline-flex items-center rounded-lg border border-slate-700 px-6 py-3 font-semibold"
-            >
-              View Source Code ↗
-            </a>
-          </div>
-        </article>
+  <div class="mt-8 flex flex-wrap gap-4">
+    <a
+      href="/projects/aws-cloud-migration/"
+      class="gradient-hover inline-flex items-center rounded-lg bg-sky-400 px-6 py-3 font-semibold text-slate-950"
+    >
+      Read Case Study →
+    </a>
+
+    <a
+      href="https://github.com/ElijahDavids/cloud-portfolio"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="secondary-button inline-flex items-center rounded-lg border border-slate-700 px-6 py-3 font-semibold"
+    >
+      View Source Code ↗
+    </a>
+  </div>
+</article>
+
+<!-- PROJECT 001 — ORIGINAL PORTFOLIO -->
+<article
+  class="project-card-animated mt-6 rounded-xl border border-slate-700 bg-[#111B30] p-8 md:p-10"
+>
+  <div class="flex flex-wrap items-center justify-between gap-4">
+    <p class="font-mono text-sm text-violet-400">
+      PROJECT 001 / WEB DEVELOPMENT
+    </p>
+
+    <span
+      class="rounded-full border border-violet-400/30 bg-violet-400/10 px-3 py-1 text-xs font-medium text-violet-300"
+    >
+      Completed
+    </span>
+  </div>
+
+  <h3 class="mt-5 text-2xl font-bold md:text-3xl">
+    Personal Developer Portfolio
+  </h3>
+
+  <p class="mt-4 max-w-3xl leading-7 text-slate-400">
+    Designed and developed a responsive personal portfolio
+    using Astro and Tailwind CSS. Established Git-based
+    version control, static site deployment, custom domain
+    configuration, and the application foundation for my
+    subsequent AWS cloud migration.
+  </p>
+
+  <div class="mt-6 flex flex-wrap gap-2">
+    {[
+      "Astro",
+      "Tailwind CSS",
+      "HTML / CSS",
+      "Git",
+      "GitHub",
+      "Cloudflare DNS",
+    ].map((tech) => (
+      <span class="rounded-md bg-violet-400/10 px-3 py-2 text-sm text-violet-300">
+        {tech}
+      </span>
+    ))}
+  </div>
+
+  <div class="mt-8 flex flex-wrap gap-4">
+   <a
+  href="/projects/cloud-portfolio/"
+  class="gradient-hover inline-flex items-center rounded-lg bg-sky-400 px-6 py-3 font-semibold text-slate-950"
+>
+  Read Case Study →
+</a>
+
+    <a
+      href="https://github.com/ElijahDavids/cloud-portfolio"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="secondary-button inline-flex items-center rounded-lg border border-slate-700 px-6 py-3 font-semibold"
+    >
+      View Source Code ↗
+    </a>
+  </div>
+</article>
+
 
         <!-- ANIMATED DEPLOYMENT ARCHITECTURE -->
         <div class="reveal mt-20">
@@ -282,9 +352,10 @@ href="/Elijah_Davids_Resume.pdf"
           </h3>
 
           <p class="mt-3 max-w-3xl leading-7 text-slate-400">
-            GitHub stores the source code. A push triggers Vercel to build
-            and host the site. Cloudflare manages the DNS record that
-            points my custom domain to Vercel.
+            Changes merged into main trigger GitHub Actions to build the site,
+            authenticate to AWS using temporary OIDC credentials, and publish
+            static assets to private S3 storage. CloudFront delivers the site
+            over HTTPS, with DNS managed by Cloudflare.
           </p>
 
           <div
@@ -297,8 +368,8 @@ href="/Elijah_Davids_Resume.pdf"
                 class="infrastructure-node rounded-xl border border-sky-400/40 bg-[#111B30] p-6 text-center"
               >
                 <div class="mb-2 text-2xl" aria-hidden="true">⌘</div>
-                <h4 class="text-lg font-bold text-slate-100">GitHub</h4>
-                <p class="mt-1 text-sm text-slate-400">Source control</p>
+                <h4 class="text-lg font-bold text-slate-100">GitHub Actions</h4>
+                <p class="mt-1 text-sm text-slate-400">Build & OIDC authentication</p>
               </div>
 
               <svg
@@ -327,8 +398,8 @@ href="/Elijah_Davids_Resume.pdf"
                 class="infrastructure-node rounded-xl border border-violet-400/50 bg-[#17172F] p-6 text-center"
               >
                 <div class="mb-2 text-2xl" aria-hidden="true">◇</div>
-                <h4 class="text-lg font-bold text-slate-100">Vercel</h4>
-                <p class="mt-1 text-sm text-slate-400">Build & Hosting</p>
+                <h4 class="text-lg font-bold text-slate-100">Amazon S3</h4>
+                <p class="mt-1 text-sm text-slate-400">Private static assets</p>
               </div>
 
               <svg
@@ -357,13 +428,14 @@ href="/Elijah_Davids_Resume.pdf"
                 class="infrastructure-node rounded-xl border border-sky-400/40 bg-[#111B30] p-6 text-center"
               >
                 <div class="mb-2 text-2xl" aria-hidden="true">◎</div>
-                <h4 class="text-lg font-bold text-slate-100">Cloudflare</h4>
-                <p class="mt-1 text-sm text-slate-400">Custom-Domain DNS</p>
+                <h4 class="text-lg font-bold text-slate-100">CloudFront</h4>
+                <p class="mt-1 text-sm text-slate-400">HTTPS delivery & cache</p>
               </div>
             </div>
 
             <p class="mt-6 text-center text-xs text-slate-400">
-              Deployment: GitHub → Vercel · DNS: Cloudflare → Vercel-hosted site
+              Deployment: GitHub Actions → S3 → CloudFront cache invalidation<br />
+              Visitor access: Cloudflare DNS resolves CloudFront → private S3 origin via OAC
             </p>
           </div>
         </div>
@@ -566,7 +638,7 @@ href="/Elijah_Davids_Resume.pdf"
     <footer
       class="border-t border-slate-800 py-8 text-center text-sm text-slate-500"
     >
-      © {new Date().getFullYear()} Elijah Davids. Built with Astro.
+      © {new Date().getFullYear()} Elijah Davids. Built with Astro. Hosted on AWS.
     </footer>
 
     <!-- SCROLL REVEAL SCRIPT -->
