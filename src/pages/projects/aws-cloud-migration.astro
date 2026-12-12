@@ -1,0 +1,227 @@
+---
+import "../../styles/global.css";
+const technologies = ["AWS", "Terraform", "S3", "CloudFront", "ACM", "IAM", "GitHub Actions", "OIDC", "CloudWatch", "SNS", "Route 53", "Cloudflare DNS"];
+const flows = [
+ { title: "Application deployment", detail: "GitHub Actions builds Astro, assumes a scoped IAM role through OIDC, uploads assets and invalidates the CDN cache.", nodes: ["GitHub Actions", "IAM OIDC", "Private S3", "CloudFront invalidation"] },
+ { title: "Content delivery", detail: "Cloudflare resolves the custom domain. Visitors connect directly to CloudFront over HTTPS; cache misses reach the private S3 origin through OAC.", nodes: ["Visitor", "Cloudflare DNS lookup", "CloudFront + ACM", "Private S3 via OAC"] },
+ { title: "Infrastructure management", detail: "Terraform provisions AWS resources and stores state in a dedicated encrypted, versioned S3 backend with native locking.", nodes: ["Terraform HCL", "AWS provider", "AWS resources", "S3 state backend"] },
+ { title: "Operational monitoring", detail: "CloudFront metrics and independent Route 53 HTTPS checks feed CloudWatch alarms, which send incident and recovery notifications through SNS.", nodes: ["CloudFront / Route 53", "CloudWatch", "SNS", "Email alerts"] }
+];
+const incidents = [
+ { title: "Cross-account CloudFront domain conflict", problem: "An existing distribution tenant in another AWS account retained the exact custom domain association, despite correct DNS records.", resolution: "Investigated domain conflicts and ownership, recovered the association using a temporary distribution tenant, transferred it to the permanent distribution and removed temporary resources.", lesson: "DNS resolution and CDN domain ownership are separate concerns." },
+ { title: "OIDC role assumption failure", problem: "The first automated deployment failed with AccessDenied during federated authentication.", resolution: "Inspected CloudTrail events and matched the IAM trust policy to the actual ID-qualified GitHub subject while retaining production branch restrictions. The rerun succeeded.", lesson: "Use audit evidence to correct trust policies rather than widening permissions." },
+ { title: "Terraform state lock conflict", problem: "An existing S3 lock prevented a subsequent Terraform plan.", resolution: "Checked for active Terraform processes and resolved the stale lock before retrying with locking enabled.", lesson: "State locking protects consistency; never bypass it merely to finish a deployment." }
+];
+---<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="theme-color" content="#0B1020" />
+    <meta
+      name="description"
+      content="AWS cloud migration, infrastructure automation, security and observability case study by Elijah Davids."
+    />
+    <title>AWS Cloud Migration | Elijah Davids</title>
+  </head>
+
+  <body class="min-h-screen bg-[#0B1020] text-slate-100 antialiased">
+
+    <!-- NAVIGATION -->
+    <header class="border-b border-slate-800/70 bg-[#0B1020]/90">
+      <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
+        <a href="/" class="text-2xl font-bold tracking-tight">
+          ED<span class="text-violet-400">.</span>
+        </a>
+
+        <a href="/#projects" class="nav-link text-sm text-slate-300">
+          ← Back to Projects
+        </a>
+      </nav>
+    </header>
+
+    <main>
+
+      <!-- HERO -->
+      <section class="hero-gradient relative overflow-hidden">
+        <div class="relative mx-auto max-w-6xl px-6 py-20 md:py-28">
+
+          <div class="hero-orb hero-orb-blue" aria-hidden="true"></div>
+          <div class="hero-orb hero-orb-violet" aria-hidden="true"></div>
+
+          <div class="relative z-10 max-w-4xl">
+
+            <p class="hero-animate font-mono text-sm tracking-widest text-sky-400">
+              PROJECT 002 / CLOUD INFRASTRUCTURE & DEVOPS
+            </p>
+
+            <h1 class="hero-animate hero-delay-1 mt-6 text-4xl font-bold leading-tight tracking-tight md:text-6xl">
+              AWS Cloud Migration &
+              <span class="gradient-text"> Infrastructure Automation.</span>
+            </h1>
+
+            <p class="hero-animate hero-delay-2 mt-7 max-w-2xl text-lg leading-8 text-slate-300">
+              Migrating an existing Astro portfolio from Vercel to secure, automated AWS infrastructure using Terraform, identity federation, and operational monitoring.
+            </p>
+
+            <!-- TECHNOLOGIES -->
+            <div class="hero-animate hero-delay-3 mt-9 flex flex-wrap gap-3">
+              {technologies.map((tech) => (
+                <span
+                  class="rounded-lg border border-violet-400/20 bg-violet-400/10 px-3 py-2 text-sm text-violet-200"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+
+            <!-- ACTION BUTTONS -->
+            <div class="hero-animate hero-delay-3 mt-10 flex flex-wrap gap-4">
+
+              <a
+                href="https://github.com/ElijahDavids/cloud-portfolio"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="gradient-hover inline-flex items-center rounded-lg bg-sky-400 px-7 py-3 font-semibold text-slate-950"
+              >
+                View Source Code ↗
+              </a>
+
+              <a
+                href="https://portfolio.elijahdavids.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="secondary-button inline-flex items-center rounded-lg border border-violet-400/60 px-7 py-3 font-semibold text-violet-200"
+              >
+                View Live Website ↗
+              </a>
+
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CASE STUDY CONTENT -->
+      <div class="mx-auto max-w-5xl space-y-12 px-6 py-20">
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">01 / THE CHALLENGE</p>
+          <h2 class="mt-3 text-3xl font-bold">From managed hosting to cloud ownership</h2>
+          <p class="mt-5 leading-8 text-slate-400">The original portfolio used Vercel for hosting and deployment. I wanted to manage the underlying infrastructure directly, gain practical AWS experience, and retain the existing application and custom domain while establishing secure deployment and monitoring.</p><a href="/projects/cloud-portfolio/" class="mt-5 inline-block font-semibold text-sky-400">Explore Project 01 — Original portfolio development →</a>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">02 / THE SOLUTION</p>
+          <h2 class="mt-3 text-3xl font-bold">A secure static hosting architecture</h2>
+          <p class="mt-5 leading-8 text-slate-400">I migrated the Astro build to a private Amazon S3 bucket with public access blocked, versioning and server-side encryption. CloudFront delivers content over HTTPS using an ACM wildcard certificate and Origin Access Control. A CloudFront Function rewrites clean URLs to static page paths. Cloudflare remains the authoritative DNS provider.</p>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">03 / ARCHITECTURE</p>
+          <h2 class="mt-3 text-3xl font-bold">Four operational workflows</h2>
+          <div class="mt-8 space-y-8">
+            {flows.map((flow) => (
+              <div class="architecture-panel rounded-xl border border-violet-400/20 p-5">
+                <h3 class="text-xl font-bold text-sky-300">{flow.title}</h3>
+                <p class="mt-3 text-sm leading-6 text-slate-400">{flow.detail}</p>
+                <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                  {flow.nodes.map((node, i) => (
+                    <div class="infrastructure-node rounded-xl border border-slate-700 bg-[#111B30] p-4">
+                      <p class="font-mono text-xs text-violet-400">0{i + 1}</p>
+                      <p class="mt-2 font-semibold text-slate-100">{node}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">04 / INFRASTRUCTURE AS CODE</p>
+          <h2 class="mt-3 text-3xl font-bold">Reproducible infrastructure with Terraform</h2>
+          <p class="mt-5 leading-8 text-slate-400">Terraform manages the production AWS resources. A separate bootstrap configuration provisions the state infrastructure. State is stored in a dedicated encrypted and versioned S3 bucket, with native S3 locking to prevent concurrent operations. Infrastructure plans are reviewed before applying changes; state files and local variable values are excluded from Git.</p>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">05 / SECURITY & AUTOMATION</p>
+          <h2 class="mt-3 text-3xl font-bold">Temporary credentials and scoped access</h2>
+          <p class="mt-5 leading-8 text-slate-400">GitHub Actions deploys from the main branch using OIDC federation rather than long-lived AWS access keys. The IAM trust policy restricts role assumption to the authorized repository and branch. Deployment permissions are scoped to the website bucket and CloudFront distribution. The workflow builds the site, synchronizes assets, waits for cache invalidation and verifies the production HTTP response. Terraform changes are applied separately.</p>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">06 / OBSERVABILITY</p>
+          <h2 class="mt-3 text-3xl font-bold">Monitor errors and endpoint availability</h2>
+          <p class="mt-5 leading-8 text-slate-400">CloudWatch tracks CloudFront requests, error rates and data transfer. The 4xx and 5xx alarms use thresholds of 10% and 5% respectively across two consecutive five-minute periods. Route 53 performs independent HTTPS health checks every 30 seconds, with a CloudWatch availability alarm. SNS sends incident and recovery emails. A centralized dashboard presents metrics and alarm status.</p>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">07 / ENGINEERING CHALLENGES</p>
+          <h2 class="mt-3 text-3xl font-bold">Troubleshooting real infrastructure issues</h2>
+          <div class="mt-7 space-y-5">
+            {incidents.map((incident) => (
+              <article class="rounded-xl border border-slate-700 bg-[#0B1020]/60 p-5">
+                <h3 class="text-xl font-semibold text-sky-300">{incident.title}</h3>
+                <p class="mt-3 leading-7 text-slate-400"><strong class="text-slate-200">Challenge:</strong> {incident.problem}</p>
+                <p class="mt-3 leading-7 text-slate-400"><strong class="text-slate-200">Resolution:</strong> {incident.resolution}</p>
+                <p class="mt-3 leading-7 text-slate-400"><strong class="text-violet-300">Lesson:</strong> {incident.lesson}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">08 / RESULTS & NEXT STEPS</p>
+          <h2 class="mt-3 text-3xl font-bold">Validated migration and operational readiness</h2>
+          <p class="mt-5 leading-8 text-slate-400">Production HTTP 200 responses, CloudFront cache headers, successful OIDC deployments, Terraform no-change plans and distributed Route 53 health check observations verified the migrated infrastructure. A controlled CloudWatch alarm simulation exercised the monitoring workflow. The legacy Vercel project was removed after checking production delivery.</p><p class="mt-5 leading-8 text-slate-400">Next steps include AWS Budgets, cost allocation, further IAM and CI/CD hardening, and operational runbooks. Long-term uptime, latency and cost savings have not yet been measured.</p>
+        </section>
+
+        <!-- BACK TO PORTFOLIO -->
+        <div class="reveal border-t border-slate-800 pt-10">
+          <a
+            href="/#projects"
+            class="nav-link inline-block font-semibold text-sky-400"
+          >
+            ← Back to All Projects
+          </a>
+        </div>
+
+      </div>
+    </main>
+
+    <footer class="border-t border-slate-800 py-8 text-center text-sm text-slate-500">
+      Built with Astro & Tailwind CSS · Elijah Davids
+    </footer>
+
+    <!-- SCROLL REVEAL -->
+    <script>
+      const reduceMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
+      if (!reduceMotion && "IntersectionObserver" in window) {
+        const elements =
+          document.querySelectorAll<HTMLElement>(".reveal");
+
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                observer.unobserve(entry.target);
+              }
+            });
+          },
+          {
+            threshold: 0.08,
+            rootMargin: "0px 0px -24px 0px",
+          }
+        );
+
+        elements.forEach((element) => observer.observe(element));
+        document.documentElement.classList.add("reveal-ready");
+      }
+    </script>
+
+  </body>
+</html>

@@ -1,8 +1,10 @@
 # Cloud Portfolio — Elijah Davids
 
 [![Astro](https://img.shields.io/badge/Astro-Framework-BC52EE?logo=astro)](https://astro.build/)
-[![GitHub](https://img.shields.io/badge/GitHub-Version_Control-181717?logo=github)](https://github.com/ElijahDavids/cloud-portfolio)
-[![Vercel](https://img.shields.io/badge/Vercel-Deployment-000000?logo=vercel)](https://vercel.com/)
+[![AWS](https://img.shields.io/badge/AWS-Cloud_Infrastructure-FF9900)](https://aws.amazon.com/)
+[![Terraform](https://img.shields.io/badge/Terraform-Infrastructure_as_Code-844FBA?logo=terraform)](https://www.terraform.io/)
+[![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-CI%2FCD-2088FF?logo=githubactions)](https://github.com/ElijahDavids/cloud-portfolio/actions)
+[![Cloudflare](https://img.shields.io/badge/Cloudflare-DNS-F38020?logo=cloudflare)](https://www.cloudflare.com/)
 
 **Live Website:** https://portfolio.elijahdavids.com
 
@@ -10,76 +12,132 @@
 
 ## Project Overview
 
-This project is my personal developer portfolio, built to showcase my professional background, technical skills, certifications, and independent projects as I pursue a career in cloud computing and infrastructure engineering.
+This project is my personal cloud engineering portfolio, built to showcase my professional background, technical skills, certifications, and independent infrastructure projects.
 
-Beyond serving as an online resume, this project provides hands-on experience with modern web development, Git-based version control, automated deployments, custom-domain configuration, and DNS management.
+Originally hosted on Vercel, the portfolio was migrated to Amazon Web Services to gain hands-on experience designing, provisioning, securing, deploying, and monitoring cloud infrastructure.
+
+The project demonstrates practical implementation of infrastructure as code, identity federation, automated deployments, content delivery, DNS management, remote state management, and operational monitoring.
 
 ## Technology Stack
 
 | Technology | Purpose |
 |---|---|
-| Astro | Static site generation and frontend framework |
-| Tailwind CSS | Responsive design and styling |
-| HTML / CSS | Page structure and presentation |
-| Git | Local version control |
-| GitHub | Source code hosting and repository management |
-| Vercel | Website hosting and automated deployment |
-| Cloudflare | DNS management for the custom domain |
+| Astro | Static site generation |
+| Tailwind CSS | Responsive frontend design |
+| TypeScript | Application development and type safety |
+| Git / GitHub | Version control and source code management |
+| GitHub Actions | Automated CI/CD pipeline |
+| Amazon S3 | Private static website storage |
+| Amazon CloudFront | Global content delivery and HTTPS |
+| AWS Certificate Manager | TLS certificate management |
+| AWS IAM | Access control and identity federation |
+| Terraform | Infrastructure provisioning and management |
+| Cloudflare | DNS management |
+| Amazon CloudWatch | Infrastructure monitoring and alarms |
+| Amazon SNS | Incident and recovery notifications |
+| Amazon Route 53 | Independent endpoint health monitoring |
 | VS Code | Development environment |
 
 ## Architecture
 
-The website uses a Git-based deployment workflow:
+The infrastructure separates application deployment, content delivery, infrastructure management, and operational monitoring.
 
-```text
-Developer (VS Code)
-        |
-        v
-   Git Repository
-        |
-        | git push
-        v
-      GitHub
-        |
-        | Connected repository
-        v
-      Vercel
-        |
-        | Build and deploy
-        v
-   Astro Static Website
-        |
-        | Custom domain DNS
-        v
-     Cloudflare
-        |
-        v
-portfolio.elijahdavids.com
-```
+### Application Deployment
 
-**Deployment workflow:**
+Developer → GitHub → GitHub Actions → AWS IAM OIDC → Amazon S3 → CloudFront cache invalidation
 
-1. Develop and test changes locally using Astro.
-2. Track and commit changes using Git.
-3. Push committed changes to the GitHub repository.
-4. Vercel detects updates to the connected production branch.
-5. Vercel builds and deploys the Astro website.
-6. Visitors access the deployed website using the custom domain, with DNS managed through Cloudflare.
+GitHub Actions builds the Astro application, obtains temporary AWS credentials through OIDC federation, uploads the generated static assets to Amazon S3, and invalidates the CloudFront cache.
+
+### Content Delivery
+
+Visitor → Cloudflare DNS → Amazon CloudFront → Origin Access Control → Private Amazon S3 bucket
+
+Cloudflare resolves the custom domain to CloudFront. CloudFront delivers content over HTTPS using an ACM-managed certificate and securely accesses the private S3 origin through Origin Access Control.
+
+### Infrastructure Management
+
+Terraform → AWS Resources
+
+Terraform State → Encrypted, Versioned S3 Backend
+
+State Concurrency → Native S3 State Locking
+
+Infrastructure configuration is maintained in version control, while Terraform state is stored separately in a dedicated S3 backend.
+
+### Monitoring and Observability
+
+CloudFront Metrics → CloudWatch Alarms → SNS → Email Notifications
+
+Route 53 Health Checks → CloudWatch Availability Alarm → SNS → Email Notifications
+
+A centralized CloudWatch dashboard provides visibility into request volume, error rates, data transfer, alarm status, and endpoint availability.
 
 ## Key Features
 
-- Responsive, dark-themed Modern Developer portfolio.
-- Professional experience, technical skills, and certifications.
-- Dedicated project case-study pages.
-- Links to GitHub, LinkedIn, and professional contact information.
-- Custom domain configuration.
-- Automated deployments from GitHub through Vercel.
+### Cloud Infrastructure
+
+- Private Amazon S3 origin with public access blocked.
+- CloudFront global content delivery.
+- Origin Access Control for secure origin access.
+- ACM-managed wildcard TLS certificate.
+- Custom domain managed through Cloudflare DNS.
+- CloudFront Function for static website URL rewriting.
+- S3 object versioning and server-side encryption.
+
+### Infrastructure as Code
+
+- AWS infrastructure provisioned and managed through Terraform.
+- Dedicated remote state storage.
+- Encrypted and versioned Terraform state.
+- Native S3 state locking.
+- Separate bootstrap configuration for state infrastructure.
+- Infrastructure drift detection through Terraform plans.
+
+### CI/CD and Security
+
+- Automated production deployments through GitHub Actions.
+- OIDC federation with temporary AWS credentials.
+- No long-lived AWS access keys required by the deployment pipeline.
+- IAM trust restricted to the authorized repository and production branch.
+- Resource-scoped deployment permissions.
+- Automated CloudFront cache invalidation.
+- Post-deployment HTTP verification.
+
+### Monitoring and Observability
+
+- CloudWatch 4xx error rate alarm.
+- CloudWatch 5xx error rate alarm.
+- Route 53 HTTPS health checks at 30-second intervals.
+- CloudWatch availability alarm.
+- SNS email notifications for incidents and recovery.
+- Centralized production monitoring dashboard.
+
+## Repository Structure
+
+| Path | Purpose |
+|---|---|
+| `.github/workflows/deploy.yml` | Automated AWS deployment pipeline |
+| `src/` | Astro application source code |
+| `public/` | Public static assets |
+| `terraform/` | Production infrastructure configuration |
+| `terraform/bootstrap/` | Terraform backend infrastructure |
+| `terraform/functions/` | CloudFront Function source code |
+| `terraform/s3.tf` | Website storage configuration |
+| `terraform/cloudfront.tf` | Content delivery configuration |
+| `terraform/acm.tf` | Certificate management |
+| `terraform/iam.tf` | Origin access permissions |
+| `terraform/github-oidc.tf` | GitHub identity provider |
+| `terraform/github-deploy-role.tf` | CI/CD IAM role and permissions |
+| `terraform/backend.tf` | Remote state configuration |
+| `terraform/monitoring.tf` | CloudWatch alarms and dashboard |
+| `terraform/notifications.tf` | SNS notification infrastructure |
+| `terraform/availability.tf` | Endpoint availability monitoring |
 
 ## Local Development
 
 ### Prerequisites
 
-- Node.js
+- Node.js 22.22.0 or later
 - npm
 - Git
 
@@ -89,18 +147,13 @@ Clone the repository:
 
 ```bash
 git clone https://github.com/ElijahDavids/cloud-portfolio.git
-```
-
-Navigate into the project:
-
-```bash
 cd cloud-portfolio
 ```
 
 Install dependencies:
 
 ```bash
-npm install
+npm ci
 ```
 
 Start the development server:
@@ -125,68 +178,156 @@ Preview the production build locally:
 npm run preview
 ```
 
-## Deployment
+## Infrastructure Management
 
-The portfolio is deployed through Vercel using a GitHub-connected deployment workflow.
+### Prerequisites
+
+- Terraform 1.10 or later
+- AWS CLI v2
+- Authorized AWS credentials
+- Access to the configured remote state backend
+
+The production infrastructure uses an AWS CLI profile named `portfolio` with AWS IAM Identity Center authentication.
+
+Authenticate:
+
+```bash
+aws sso login --profile portfolio
+```
+
+Initialize the Terraform working directory:
+
+```bash
+cd terraform
+terraform init
+```
+
+Format and validate the configuration:
+
+```bash
+terraform fmt
+terraform validate
+```
+
+Review proposed infrastructure changes:
+
+```bash
+terraform plan -lock-timeout=30s
+```
+
+Apply approved infrastructure changes:
+
+```bash
+terraform apply -lock-timeout=30s
+```
+
+Local variable values, state files, and saved Terraform plans are excluded from version control.
+
+The backend configuration targets existing infrastructure in my AWS account. Independent deployments require their own backend, AWS credentials, domain configuration, and variable values.
+
+## Production Deployment
 
 The repository's `main` branch is used for production deployments.
 
-To publish changes:
+Changes are developed on feature branches and merged through pull requests.
 
-```bash
-git status
-git add .
-git commit -m "Describe the changes"
-git push origin main
-```
+The GitHub Actions workflow performs the following operations:
 
-Vercel automatically starts a new deployment when changes are pushed to the connected production branch.
+1. Checks out the repository.
+2. Configures the Node.js environment.
+3. Installs dependencies using `npm ci`.
+4. Builds the Astro application.
+5. Authenticates to AWS through OIDC.
+6. Verifies the assumed AWS identity.
+7. Synchronizes static assets to Amazon S3.
+8. Creates a CloudFront cache invalidation.
+9. Waits for invalidation completion.
+10. Verifies the production website responds successfully.
 
-### Custom Domain
+The deployment pipeline publishes application assets. Terraform infrastructure changes are reviewed and applied separately.
 
-The portfolio uses the custom domain:
+## Monitoring Strategy
 
-`portfolio.elijahdavids.com`
+| Monitor | Configuration |
+|---|---|
+| CloudFront 4xx errors | 10% threshold across two consecutive five-minute periods |
+| CloudFront 5xx errors | 5% threshold across two consecutive five-minute periods |
+| Website availability | Independent Route 53 HTTPS health checks |
+| Notification delivery | Amazon SNS email subscription |
+| Operational visibility | Centralized CloudWatch dashboard |
 
-Cloudflare manages the domain's DNS records, including the CNAME record that directs the portfolio subdomain to Vercel.
+The availability monitor provides independent endpoint monitoring even when the website receives little or no visitor traffic.
 
-Vercel handles hosting and HTTPS for the deployed website.
+## Engineering Challenges and Lessons Learned
 
-## Challenges and Lessons Learned
+### 1. Cross-Account CloudFront Domain Conflict
 
-### 1. Git Version Control
+**Challenge:** The portfolio's custom domain remained associated with a CloudFront distribution tenant in another AWS account after the hosting migration began.
 
-**Challenge:** Understanding the difference between committing changes locally and publishing those changes to GitHub.
+**Resolution:** Investigated DNS resolution, CloudFront domain conflicts, certificate validation, and domain ownership. Used a temporary CloudFront distribution tenant to recover the domain association before transferring it to the permanent production distribution.
 
-**Resolution:** Used `git status` to identify when the local branch was ahead of the remote branch, then used `git push origin main` to synchronize the repository.
+Temporary recovery infrastructure was subsequently removed.
 
-**Lesson:** A successful Git commit does not automatically update the remote repository or trigger a deployment.
+**Lesson:** Correct DNS configuration alone does not guarantee successful content delivery. CloudFront domain associations and ownership must also be considered.
 
-### 2. Astro File-Based Routing
+### 2. GitHub OIDC Authentication Failure
 
-**Challenge:** Troubleshooting a project case-study page that initially displayed a blank screen.
+**Challenge:** The initial GitHub Actions deployment failed because AWS rejected the federated role assumption.
 
-**Resolution:** Verified the route and tested the page with minimal Astro markup before restoring the intended content.
+**Resolution:** Investigated failed `AssumeRoleWithWebIdentity` events through AWS CloudTrail. Identified a mismatch between the configured IAM trust policy and the ID-qualified GitHub OIDC subject.
 
-**Lesson:** Isolating routing, markup, and styling issues helps identify problems systematically.
+Updated the trust policy to match the observed subject while preserving repository and branch restrictions.
 
-### 3. DNS Configuration
+**Lesson:** Identity federation requires precise trust relationships. Authentication failures should be investigated using audit logs rather than resolved by unnecessarily expanding permissions.
 
-**Challenge:** Connecting a custom portfolio subdomain to a Vercel-hosted application.
+### 3. Terraform Remote State Lock Conflict
 
-**Resolution:** Configured the appropriate DNS record in Cloudflare using the target supplied by Vercel.
+**Challenge:** A Terraform operation encountered an existing S3 state lock, preventing subsequent infrastructure planning.
 
-**Lesson:** DNS records, domain verification, and hosting configuration must work together to make a custom domain accessible.
+**Resolution:** Checked for active Terraform processes, identified the abandoned lock, and resolved the conflict before continuing infrastructure operations.
+
+**Lesson:** State locking protects infrastructure consistency. Locking should not be bypassed simply to complete an operation.
+
+### 4. Monitoring and Incident Simulation
+
+**Challenge:** Establishing operational visibility and validating the incident notification pipeline.
+
+**Resolution:** Implemented CloudWatch alarms, SNS notifications, and independent Route 53 health checks. Used a controlled alarm-state simulation and distributed endpoint checks to validate monitoring behavior.
+
+**Lesson:** Deploying infrastructure is only part of cloud engineering. Operational visibility, alerting, and recovery validation are equally important.
+
+### 5. Legacy Hosting Decommissioning
+
+**Challenge:** Removing the original hosting platform without disrupting the production website.
+
+**Resolution:** Verified CloudFront domain associations, DNS resolution, and production HTTP responses before disconnecting the legacy GitHub integration and removing the Vercel project.
+
+**Lesson:** Infrastructure migrations should include dependency verification, controlled decommissioning, and post-migration validation.
+
+## Validation and Testing
+
+The project has been validated through:
+
+- Successful production website HTTP responses.
+- CloudFront cache and origin verification.
+- Successful GitHub Actions deployments using OIDC.
+- Terraform configuration validation.
+- Terraform infrastructure drift checks.
+- Distributed Route 53 health check observations.
+- Controlled CloudWatch alarm simulation.
+- Post-migration website availability checks.
+
+A genuine production outage has not been intentionally introduced. Long-term availability and performance measurements are still being collected.
 
 ## Future Improvements
 
-The following enhancements are planned but are not part of the current deployment:
-
-- Deploy an alternative static hosting environment using Amazon S3 and CloudFront.
-- Configure secure AWS deployments using GitHub Actions and IAM OIDC.
-- Manage cloud resources using Terraform.
-- Explore monitoring and observability with AWS CloudWatch.
-- Develop and document additional independent cloud infrastructure projects.
+- Implement AWS Budgets and cost forecasting notifications.
+- Expand cost allocation and resource tagging.
+- Further strengthen CI/CD security and dependency management.
+- Review IAM permissions for additional least-privilege improvements.
+- Develop detailed architecture diagrams.
+- Expand operational runbooks and incident response documentation.
+- Develop additional independent cloud infrastructure projects.
 
 ## About Me
 
@@ -196,7 +337,7 @@ AWS Certified Cloud Practitioner | CompTIA Network+ Certified
 
 Bachelor of Applied Science in Computing Technology & Software Development — Cloud Computing concentration, Valencia College (Expected May 2027).
 
-Interested in cloud infrastructure, networking, cloud operations, and technical problem-solving.
+Interested in cloud architecture, infrastructure engineering, networking, automation, and cloud operations.
 
 **Portfolio:** https://portfolio.elijahdavids.com
 
