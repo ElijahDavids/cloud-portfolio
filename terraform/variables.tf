@@ -10,3 +10,8 @@ variable "certificate_domain_name" {
   description = "Domain name covered by the ACM certificate"
   type        = string
 }
+variable "budget_alert_emails" {
+  description = "Email recipients for AWS budget notifications"
+  type        = list(string)
+  sensitive   = true
+}
