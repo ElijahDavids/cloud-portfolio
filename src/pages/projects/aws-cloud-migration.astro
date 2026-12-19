@@ -1,18 +1,92 @@
 ---
 import "../../styles/global.css";
-const technologies = ["AWS", "Terraform", "S3", "CloudFront", "ACM", "IAM", "GitHub Actions", "OIDC", "CloudWatch", "SNS", "Route 53", "Cloudflare DNS"];
+const technologies = [
+  "AWS",
+  "Terraform",
+  "S3",
+  "CloudFront",
+  "ACM",
+  "IAM",
+  "GitHub Actions",
+  "OIDC",
+  "CloudWatch",
+  "SNS",
+  "Route 53",
+  "Cloudflare DNS",
+  "AWS Budgets",
+  "CloudTrail",
+];
 const flows = [
- { title: "Application deployment", detail: "GitHub Actions builds Astro, assumes a scoped IAM role through OIDC, uploads assets and invalidates the CDN cache.", nodes: ["GitHub Actions", "IAM OIDC", "Private S3", "CloudFront invalidation"] },
- { title: "Content delivery", detail: "Cloudflare resolves the custom domain. Visitors connect directly to CloudFront over HTTPS; cache misses reach the private S3 origin through OAC.", nodes: ["Visitor", "Cloudflare DNS lookup", "CloudFront + ACM", "Private S3 via OAC"] },
- { title: "Infrastructure management", detail: "Terraform provisions AWS resources and stores state in a dedicated encrypted, versioned S3 backend with native locking.", nodes: ["Terraform HCL", "AWS provider", "AWS resources", "S3 state backend"] },
- { title: "Operational monitoring", detail: "CloudFront metrics and independent Route 53 HTTPS checks feed CloudWatch alarms, which send incident and recovery notifications through SNS.", nodes: ["CloudFront / Route 53", "CloudWatch", "SNS", "Email alerts"] }
+  {
+    title: "Application deployment",
+    detail:
+      "GitHub Actions builds Astro, assumes a scoped IAM role through OIDC, uploads assets and invalidates the CDN cache.",
+    nodes: [
+      "GitHub Actions",
+      "IAM OIDC",
+      "Private S3",
+      "CloudFront invalidation",
+    ],
+  },
+  {
+    title: "Content delivery",
+    detail:
+      "Cloudflare resolves the custom domain. Visitors connect directly to CloudFront over HTTPS; cache misses reach the private S3 origin through OAC.",
+    nodes: [
+      "Visitor",
+      "Cloudflare DNS lookup",
+      "CloudFront + ACM",
+      "Private S3 via OAC",
+    ],
+  },
+  {
+    title: "Infrastructure management",
+    detail:
+      "Terraform provisions AWS resources and stores state in a dedicated encrypted, versioned S3 backend with native locking.",
+    nodes: [
+      "Terraform HCL",
+      "AWS provider",
+      "AWS resources",
+      "S3 state backend",
+    ],
+  },
+  {
+    title: "Operational monitoring",
+    detail:
+      "CloudFront metrics and independent Route 53 HTTPS checks feed CloudWatch alarms, which send incident and recovery notifications through SNS.",
+    nodes: ["CloudFront / Route 53", "CloudWatch", "SNS", "Email alerts"],
+  },
 ];
 const incidents = [
- { title: "Cross-account CloudFront domain conflict", problem: "An existing distribution tenant in another AWS account retained the exact custom domain association, despite correct DNS records.", resolution: "Investigated domain conflicts and ownership, recovered the association using a temporary distribution tenant, transferred it to the permanent distribution and removed temporary resources.", lesson: "DNS resolution and CDN domain ownership are separate concerns." },
- { title: "OIDC role assumption failure", problem: "The first automated deployment failed with AccessDenied during federated authentication.", resolution: "Inspected CloudTrail events and matched the IAM trust policy to the actual ID-qualified GitHub subject while retaining production branch restrictions. The rerun succeeded.", lesson: "Use audit evidence to correct trust policies rather than widening permissions." },
- { title: "Terraform state lock conflict", problem: "An existing S3 lock prevented a subsequent Terraform plan.", resolution: "Checked for active Terraform processes and resolved the stale lock before retrying with locking enabled.", lesson: "State locking protects consistency; never bypass it merely to finish a deployment." }
+  {
+    title: "Cross-account CloudFront domain conflict",
+    problem:
+      "An existing distribution tenant in another AWS account retained the exact custom domain association, despite correct DNS records.",
+    resolution:
+      "Investigated domain conflicts and ownership, recovered the association using a temporary distribution tenant, transferred it to the permanent distribution and removed temporary resources.",
+    lesson: "DNS resolution and CDN domain ownership are separate concerns.",
+  },
+  {
+    title: "OIDC role assumption failure",
+    problem:
+      "The first automated deployment failed with AccessDenied during federated authentication.",
+    resolution:
+      "Inspected CloudTrail events and matched the IAM trust policy to the actual ID-qualified GitHub subject while retaining production branch restrictions. The rerun succeeded.",
+    lesson:
+      "Use audit evidence to correct trust policies rather than widening permissions.",
+  },
+  {
+    title: "Terraform state lock conflict",
+    problem: "An existing S3 lock prevented a subsequent Terraform plan.",
+    resolution:
+      "Checked for active Terraform processes and resolved the stale lock before retrying with locking enabled.",
+    lesson:
+      "State locking protects consistency; never bypass it merely to finish a deployment.",
+  },
 ];
----<html lang="en">
+---
+
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -26,7 +100,6 @@ const incidents = [
   </head>
 
   <body class="min-h-screen bg-[#0B1020] text-slate-100 antialiased">
-
     <!-- NAVIGATION -->
     <header class="border-b border-slate-800/70 bg-[#0B1020]/90">
       <nav class="mx-auto flex max-w-6xl items-center justify-between px-6 py-6">
@@ -41,16 +114,13 @@ const incidents = [
     </header>
 
     <main>
-
       <!-- HERO -->
       <section class="hero-gradient relative overflow-hidden">
         <div class="relative mx-auto max-w-6xl px-6 py-20 md:py-28">
-
           <div class="hero-orb hero-orb-blue" aria-hidden="true"></div>
           <div class="hero-orb hero-orb-violet" aria-hidden="true"></div>
 
           <div class="relative z-10 max-w-4xl">
-
             <p class="hero-animate font-mono text-sm tracking-widest text-sky-400">
               PROJECT 002 / CLOUD INFRASTRUCTURE & DEVOPS
             </p>
@@ -61,15 +131,15 @@ const incidents = [
             </h1>
 
             <p class="hero-animate hero-delay-2 mt-7 max-w-2xl text-lg leading-8 text-slate-300">
-              Migrating an existing Astro portfolio from Vercel to secure, automated AWS infrastructure using Terraform, identity federation, and operational monitoring.
+              Migrating an existing Astro portfolio from Vercel to secure,
+              automated AWS infrastructure using Terraform, identity federation,
+              and operational monitoring.
             </p>
 
             <!-- TECHNOLOGIES -->
             <div class="hero-animate hero-delay-3 mt-9 flex flex-wrap gap-3">
               {technologies.map((tech) => (
-                <span
-                  class="rounded-lg border border-violet-400/20 bg-violet-400/10 px-3 py-2 text-sm text-violet-200"
-                >
+                <span class="rounded-lg border border-violet-400/20 bg-violet-400/10 px-3 py-2 text-sm text-violet-200">
                   {tech}
                 </span>
               ))}
@@ -77,7 +147,6 @@ const incidents = [
 
             <!-- ACTION BUTTONS -->
             <div class="hero-animate hero-delay-3 mt-10 flex flex-wrap gap-4">
-
               <a
                 href="https://github.com/ElijahDavids/cloud-portfolio"
                 target="_blank"
@@ -95,7 +164,6 @@ const incidents = [
               >
                 View Live Website ↗
               </a>
-
             </div>
           </div>
         </div>
@@ -103,17 +171,38 @@ const incidents = [
 
       <!-- CASE STUDY CONTENT -->
       <div class="mx-auto max-w-5xl space-y-12 px-6 py-20">
-
         <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
           <p class="font-mono text-sm text-violet-400">01 / THE CHALLENGE</p>
-          <h2 class="mt-3 text-3xl font-bold">From managed hosting to cloud ownership</h2>
-          <p class="mt-5 leading-8 text-slate-400">The original portfolio used Vercel for hosting and deployment. I wanted to manage the underlying infrastructure directly, gain practical AWS experience, and retain the existing application and custom domain while establishing secure deployment and monitoring.</p><a href="/projects/cloud-portfolio/" class="mt-5 inline-block font-semibold text-sky-400">Explore Project 01 — Original portfolio development →</a>
+          <h2 class="mt-3 text-3xl font-bold">
+            From managed hosting to cloud ownership
+          </h2>
+          <p class="mt-5 leading-8 text-slate-400">
+            The original portfolio used Vercel for hosting and deployment. I
+            wanted to manage the underlying infrastructure directly, gain
+            practical AWS experience, and retain the existing application and
+            custom domain while establishing secure deployment and monitoring.
+          </p>
+          <a
+            href="/projects/cloud-portfolio/"
+            class="mt-5 inline-block font-semibold text-sky-400"
+          >
+            Explore Project 01 — Original portfolio development →
+          </a>
         </section>
 
         <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
           <p class="font-mono text-sm text-violet-400">02 / THE SOLUTION</p>
-          <h2 class="mt-3 text-3xl font-bold">A secure static hosting architecture</h2>
-          <p class="mt-5 leading-8 text-slate-400">I migrated the Astro build to a private Amazon S3 bucket with public access blocked, versioning and server-side encryption. CloudFront delivers content over HTTPS using an ACM wildcard certificate and Origin Access Control. A CloudFront Function rewrites clean URLs to static page paths. Cloudflare remains the authoritative DNS provider.</p>
+          <h2 class="mt-3 text-3xl font-bold">
+            A secure static hosting architecture
+          </h2>
+          <p class="mt-5 leading-8 text-slate-400">
+            I migrated the Astro build to a private Amazon S3 bucket with public
+            access blocked, versioning and server-side encryption. CloudFront
+            delivers content over HTTPS using an ACM wildcard certificate and
+            Origin Access Control. A CloudFront Function rewrites clean URLs to
+            static page paths. Cloudflare remains the authoritative DNS
+            provider.
+          </p>
         </section>
 
         <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
@@ -123,7 +212,9 @@ const incidents = [
             {flows.map((flow) => (
               <div class="architecture-panel rounded-xl border border-violet-400/20 p-5">
                 <h3 class="text-xl font-bold text-sky-300">{flow.title}</h3>
-                <p class="mt-3 text-sm leading-6 text-slate-400">{flow.detail}</p>
+                <p class="mt-3 text-sm leading-6 text-slate-400">
+                  {flow.detail}
+                </p>
                 <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
                   {flow.nodes.map((node, i) => (
                     <div class="infrastructure-node rounded-xl border border-slate-700 bg-[#111B30] p-4">
@@ -138,42 +229,335 @@ const incidents = [
         </section>
 
         <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
-          <p class="font-mono text-sm text-violet-400">04 / INFRASTRUCTURE AS CODE</p>
-          <h2 class="mt-3 text-3xl font-bold">Reproducible infrastructure with Terraform</h2>
-          <p class="mt-5 leading-8 text-slate-400">Terraform manages the production AWS resources. A separate bootstrap configuration provisions the state infrastructure. State is stored in a dedicated encrypted and versioned S3 bucket, with native S3 locking to prevent concurrent operations. Infrastructure plans are reviewed before applying changes; state files and local variable values are excluded from Git.</p>
+          <p class="font-mono text-sm text-violet-400">
+            04 / INFRASTRUCTURE AS CODE
+          </p>
+          <h2 class="mt-3 text-3xl font-bold">
+            Reproducible infrastructure with Terraform
+          </h2>
+          <p class="mt-5 leading-8 text-slate-400">
+            Terraform manages the production AWS resources. A separate bootstrap
+            configuration provisions the state infrastructure. State is stored
+            in a dedicated encrypted and versioned S3 bucket, with native S3
+            locking to prevent concurrent operations. Infrastructure plans are
+            reviewed before applying changes; state files and local variable
+            values are excluded from Git.
+          </p>
         </section>
 
         <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
-          <p class="font-mono text-sm text-violet-400">05 / SECURITY & AUTOMATION</p>
-          <h2 class="mt-3 text-3xl font-bold">Temporary credentials and scoped access</h2>
-          <p class="mt-5 leading-8 text-slate-400">GitHub Actions deploys from the main branch using OIDC federation rather than long-lived AWS access keys. The IAM trust policy restricts role assumption to the authorized repository and branch. Deployment permissions are scoped to the website bucket and CloudFront distribution. The workflow builds the site, synchronizes assets, waits for cache invalidation and verifies the production HTTP response. Terraform changes are applied separately.</p>
+          <p class="font-mono text-sm text-violet-400">
+            05 / SECURITY & AUTOMATION
+          </p>
+          <h2 class="mt-3 text-3xl font-bold">
+            Temporary credentials and scoped access
+          </h2>
+          <p class="mt-5 leading-8 text-slate-400">
+            GitHub Actions deploys from the main branch using OIDC federation
+            rather than long-lived AWS access keys. The IAM trust policy
+            restricts role assumption to the authorized repository and branch.
+            Deployment permissions are scoped to the website bucket and
+            CloudFront distribution. The workflow builds the site, synchronizes
+            assets, waits for cache invalidation and verifies the production
+            HTTP response. Terraform changes are applied separately.
+          </p>
+          <div class="mt-7 grid gap-4 sm:grid-cols-2">
+            {[
+              "SHA-pinned GitHub Actions",
+              "Temporary OIDC credentials",
+              "Resource-scoped IAM permissions",
+              "No deployment object deletion permissions",
+              "Controlled deployment concurrency",
+              "Nonpersistent checkout credentials",
+            ].map((control) => (
+              <div class="rounded-xl border border-slate-700 bg-[#0B1020]/60 p-4">
+                <p class="font-semibold text-sky-300">{control}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
           <p class="font-mono text-sm text-violet-400">06 / OBSERVABILITY</p>
-          <h2 class="mt-3 text-3xl font-bold">Monitor errors and endpoint availability</h2>
-          <p class="mt-5 leading-8 text-slate-400">CloudWatch tracks CloudFront requests, error rates and data transfer. The 4xx and 5xx alarms use thresholds of 10% and 5% respectively across two consecutive five-minute periods. Route 53 performs independent HTTPS health checks every 30 seconds, with a CloudWatch availability alarm. SNS sends incident and recovery emails. A centralized dashboard presents metrics and alarm status.</p>
+          <h2 class="mt-3 text-3xl font-bold">
+            Monitor errors and endpoint availability
+          </h2>
+          <p class="mt-5 leading-8 text-slate-400">
+            CloudWatch tracks CloudFront requests, error rates and data
+            transfer. The 4xx and 5xx alarms use thresholds of 10% and 5%
+            respectively across two consecutive five-minute periods. Route 53
+            performs independent HTTPS health checks every 30 seconds, with a
+            CloudWatch availability alarm. SNS sends incident and recovery
+            emails. A centralized dashboard presents metrics and alarm status.
+          </p>
         </section>
 
         <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
-          <p class="font-mono text-sm text-violet-400">07 / ENGINEERING CHALLENGES</p>
-          <h2 class="mt-3 text-3xl font-bold">Troubleshooting real infrastructure issues</h2>
+          <p class="font-mono text-sm text-violet-400">
+            07 / ENGINEERING CHALLENGES
+          </p>
+          <h2 class="mt-3 text-3xl font-bold">
+            Troubleshooting real infrastructure issues
+          </h2>
           <div class="mt-7 space-y-5">
             {incidents.map((incident) => (
               <article class="rounded-xl border border-slate-700 bg-[#0B1020]/60 p-5">
-                <h3 class="text-xl font-semibold text-sky-300">{incident.title}</h3>
-                <p class="mt-3 leading-7 text-slate-400"><strong class="text-slate-200">Challenge:</strong> {incident.problem}</p>
-                <p class="mt-3 leading-7 text-slate-400"><strong class="text-slate-200">Resolution:</strong> {incident.resolution}</p>
-                <p class="mt-3 leading-7 text-slate-400"><strong class="text-violet-300">Lesson:</strong> {incident.lesson}</p>
+                <h3 class="text-xl font-semibold text-sky-300">
+                  {incident.title}
+                </h3>
+                <p class="mt-3 leading-7 text-slate-400">
+                  <strong class="text-slate-200">Challenge:</strong>{" "}
+                  {incident.problem}
+                </p>
+                <p class="mt-3 leading-7 text-slate-400">
+                  <strong class="text-slate-200">Resolution:</strong>{" "}
+                  {incident.resolution}
+                </p>
+                <p class="mt-3 leading-7 text-slate-400">
+                  <strong class="text-violet-300">Lesson:</strong>{" "}
+                  {incident.lesson}
+                </p>
               </article>
             ))}
           </div>
         </section>
 
         <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
-          <p class="font-mono text-sm text-violet-400">08 / RESULTS & NEXT STEPS</p>
-          <h2 class="mt-3 text-3xl font-bold">Validated migration and operational readiness</h2>
-          <p class="mt-5 leading-8 text-slate-400">Production HTTP 200 responses, CloudFront cache headers, successful OIDC deployments, Terraform no-change plans and distributed Route 53 health check observations verified the migrated infrastructure. A controlled CloudWatch alarm simulation exercised the monitoring workflow. The legacy Vercel project was removed after checking production delivery.</p><p class="mt-5 leading-8 text-slate-400">Next steps include AWS Budgets, cost allocation, further IAM and CI/CD hardening, and operational runbooks. Long-term uptime, latency and cost savings have not yet been measured.</p>
+          <p class="font-mono text-sm text-violet-400">08 / COST GOVERNANCE</p>
+          <h2 class="mt-3 text-3xl font-bold">
+            Financial accountability in the cloud
+          </h2>
+
+          <p class="mt-5 leading-8 text-slate-400">
+            I adopted an existing AWS account budget into Terraform using a
+            declarative import, then expanded its notification thresholds.
+            Budget recipients are managed through sensitive Terraform variables
+            and excluded from source control.
+          </p>
+
+          <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            <div class="rounded-xl border border-slate-700 bg-[#0B1020]/60 p-6">
+              <p class="font-mono text-sm text-slate-400">
+                MONTHLY ACCOUNT BUDGET
+              </p>
+              <p class="mt-3 text-4xl font-bold text-sky-300">$10</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-700 bg-[#0B1020]/60 p-6">
+              <p class="font-mono text-sm text-slate-400">
+                NOTIFICATION THRESHOLDS
+              </p>
+              <p class="mt-3 text-4xl font-bold text-sky-300">4</p>
+            </div>
+          </div>
+
+          <div class="mt-6 space-y-3">
+            {[
+              { label: "Actual spending", threshold: "50%", amount: "$5.00" },
+              { label: "Actual spending", threshold: "85%", amount: "$8.50" },
+              { label: "Actual spending", threshold: "100%", amount: "$10.00" },
+              {
+                label: "Forecasted spending",
+                threshold: "100%",
+                amount: "$10.00",
+              },
+            ].map((alert) => (
+              <div class="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-slate-700 p-4">
+                <span class="text-slate-300">{alert.label}</span>
+                <span class="font-mono text-violet-300">{alert.threshold}</span>
+                <span class="font-semibold text-sky-300">{alert.amount}</span>
+              </div>
+            ))}
+          </div>
+
+          <p class="mt-6 text-sm leading-6 text-slate-400">
+            The budget is account-wide and provides notifications rather than a
+            hard spending cap.
+          </p>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">
+            09 / RECOVERY & RESILIENCE
+          </p>
+          <h2 class="mt-3 text-3xl font-bold">
+            Validated object-level recovery
+          </h2>
+
+          <p class="mt-5 leading-8 text-slate-400">
+            I conducted a controlled S3 recovery exercise by overwriting an
+            isolated test object, identifying its previous healthy version, and
+            restoring that version as the current object. SHA-256 checksums and
+            byte-level comparison confirmed successful restoration.
+          </p>
+
+          <div class="mt-8 grid gap-4 sm:grid-cols-3">
+            {[
+              { value: "5s", label: "Measured object recovery" },
+              { value: "9/9", label: "Documented test checks passed" },
+              { value: "200 OK", label: "Post-cleanup website response" },
+            ].map((metric) => (
+              <div class="rounded-xl border border-slate-700 bg-[#0B1020]/60 p-6">
+                <p class="text-3xl font-bold text-sky-300">{metric.value}</p>
+                <p class="mt-3 text-sm leading-6 text-slate-400">
+                  {metric.label}
+                </p>
+              </div>
+            ))}
+          </div>
+
+          <div class="mt-8 grid gap-3 sm:grid-cols-3">
+            {[
+              { title: "Version 1", detail: "Original healthy object" },
+              { title: "Version 2", detail: "Simulated faulty overwrite" },
+              { title: "Version 3", detail: "Restored healthy object" },
+            ].map((version) => (
+              <div class="architecture-panel rounded-xl border border-violet-400/20 p-5">
+                <p class="font-semibold text-violet-300">{version.title}</p>
+                <p class="mt-2 text-sm text-slate-400">{version.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          <p class="mt-6 text-sm leading-6 text-slate-400">
+            The five-second measurement covers object restoration, download, and
+            content comparison. It does not represent application-wide recovery
+            time or a guaranteed recovery objective.
+          </p>
+
+          <a
+            href="https://github.com/ElijahDavids/cloud-portfolio/blob/main/docs/recovery-test.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-6 inline-block font-semibold text-sky-400"
+          >
+            View recovery exercise report ↗
+          </a>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">
+            10 / OPERATIONAL DOCUMENTATION
+          </p>
+          <h2 class="mt-3 text-3xl font-bold">Designed to be maintained</h2>
+
+          <p class="mt-5 leading-8 text-slate-400">
+            I documented the infrastructure architecture, engineering decisions,
+            recovery results, and six operational runbooks to establish
+            repeatable maintenance and incident response procedures.
+          </p>
+
+          <div class="mt-8 grid gap-4 sm:grid-cols-2">
+            {[
+              {
+                title: "Production Deployment",
+                file: "deployment.md",
+                detail: "Application delivery and validation",
+              },
+              {
+                title: "Application Rollback",
+                file: "rollback.md",
+                detail: "Recovery from faulty releases",
+              },
+              {
+                title: "S3 Object Recovery",
+                file: "s3-recovery.md",
+                detail: "Version-based object restoration",
+              },
+              {
+                title: "Incident Response",
+                file: "incident-response.md",
+                detail: "Investigation and mitigation",
+              },
+              {
+                title: "Terraform Operations",
+                file: "terraform-operations.md",
+                detail: "Infrastructure and state management",
+              },
+              {
+                title: "Cost Management",
+                file: "cost-management.md",
+                detail: "Budget monitoring and optimization",
+              },
+            ].map((runbook) => (
+              <a
+                href={`https://github.com/ElijahDavids/cloud-portfolio/blob/main/docs/runbooks/${runbook.file}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-xl border border-slate-700 bg-[#0B1020]/60 p-5 transition hover:border-sky-400/60"
+              >
+                <h3 class="font-semibold text-sky-300">{runbook.title} ↗</h3>
+                <p class="mt-2 text-sm leading-6 text-slate-400">
+                  {runbook.detail}
+                </p>
+              </a>
+            ))}
+          </div>
+
+          <a
+            href="https://github.com/ElijahDavids/cloud-portfolio/blob/main/docs/architecture.md"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="mt-7 inline-block font-semibold text-sky-400"
+          >
+            View complete architecture documentation ↗
+          </a>
+        </section>
+
+        <section class="reveal project-card-animated rounded-2xl border border-slate-800 bg-[#111B30] p-8 md:p-10">
+          <p class="font-mono text-sm text-violet-400">
+            11 / RESULTS & REFLECTION
+          </p>
+          <h2 class="mt-3 text-3xl font-bold">
+            From migration to operational ownership
+          </h2>
+
+          <p class="mt-5 leading-8 text-slate-400">
+            This project evolved from a static website migration into a
+            practical cloud engineering exercise covering infrastructure
+            automation, identity federation, security hardening, monitoring,
+            cost governance, incident investigation, and recovery testing.
+          </p>
+
+          <div class="mt-7 grid gap-4 sm:grid-cols-2">
+            {[
+              "Successful AWS hosting migration",
+              "Cross-account CloudFront domain recovery",
+              "Successful OIDC-based deployments",
+              "Terraform remote state and locking",
+              "Production monitoring and alerting",
+              "IAM and CI/CD security hardening",
+              "Terraform-managed cost governance",
+              "Verified S3 object recovery",
+            ].map((result) => (
+              <div class="flex items-start gap-3 rounded-lg border border-slate-700 p-4">
+                <span class="font-bold text-emerald-400">✓</span>
+                <span class="text-slate-300">{result}</span>
+              </div>
+            ))}
+          </div>
+
+          <h3 class="mt-9 text-xl font-bold text-slate-100">
+            Architectural limitations
+          </h3>
+
+          <p class="mt-4 leading-8 text-slate-400">
+            The infrastructure uses a single-region S3 origin, manually reviewed
+            Terraform changes, and object-level recovery. Full application
+            rollback and regional disaster recovery have not been tested end to
+            end. Long-term uptime, latency, and quantified cost savings have not
+            yet been established.
+          </p>
+
+          <h3 class="mt-8 text-xl font-bold text-slate-100">
+            Future improvements
+          </h3>
+
+          <p class="mt-4 leading-8 text-slate-400">
+            Future iterations could introduce automated Terraform validation,
+            synthetic application monitoring, lifecycle policy optimization,
+            automated rollback, and independent backup strategies.
+          </p>
         </section>
 
         <!-- BACK TO PORTFOLIO -->
@@ -185,7 +569,6 @@ const incidents = [
             ← Back to All Projects
           </a>
         </div>
-
       </div>
     </main>
 
@@ -196,12 +579,11 @@ const incidents = [
     <!-- SCROLL REVEAL -->
     <script>
       const reduceMotion = window.matchMedia(
-        "(prefers-reduced-motion: reduce)"
+        "(prefers-reduced-motion: reduce)",
       ).matches;
 
       if (!reduceMotion && "IntersectionObserver" in window) {
-        const elements =
-          document.querySelectorAll<HTMLElement>(".reveal");
+        const elements = document.querySelectorAll<HTMLElement>(".reveal");
 
         const observer = new IntersectionObserver(
           (entries) => {
@@ -215,13 +597,12 @@ const incidents = [
           {
             threshold: 0.08,
             rootMargin: "0px 0px -24px 0px",
-          }
+          },
         );
 
         elements.forEach((element) => observer.observe(element));
         document.documentElement.classList.add("reveal-ready");
       }
     </script>
-
   </body>
 </html>
