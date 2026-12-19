@@ -36,6 +36,8 @@ The project demonstrates practical implementation of infrastructure as code, ide
 | Amazon CloudWatch | Infrastructure monitoring and alarms |
 | Amazon SNS | Incident and recovery notifications |
 | Amazon Route 53 | Independent endpoint health monitoring |
+| AWS Budgets | Cost governance and spending notifications |
+| AWS CloudTrail | API activity auditing and incident investigation |
 | VS Code | Development environment |
 
 ## Architecture
@@ -102,6 +104,11 @@ A centralized CloudWatch dashboard provides visibility into request volume, erro
 - Resource-scoped deployment permissions.
 - Automated CloudFront cache invalidation.
 - Post-deployment HTTP verification.
+- SHA-pinned GitHub Actions dependencies.
+- Nonpersistent checkout credentials.
+- Controlled production deployment concurrency.
+- Ten-minute deployment job timeout.
+- Deployment role restricted from deleting S3 objects.
 
 ### Monitoring and Observability
 
@@ -111,6 +118,26 @@ A centralized CloudWatch dashboard provides visibility into request volume, erro
 - CloudWatch availability alarm.
 - SNS email notifications for incidents and recovery.
 - Centralized production monitoring dashboard.
+
+### Cost Governance
+
+- Terraform-managed $10 monthly AWS account budget.
+- Actual spending notifications at 50%, 85%, and 100%.
+- Forecasted spending notification at 100%.
+- Sensitive notification recipients excluded from source control.
+- Controlled cleanup of temporary infrastructure.
+
+### Recovery and Resilience
+
+- S3 object versioning for individual object recovery.
+- Git-based application rollback strategy.
+- Successful controlled S3 object recovery in five seconds.
+- SHA-256 checksum and byte-level integrity verification.
+- Verified cleanup of recovery test artifacts.
+- Six documented operational runbooks.
+
+The measured recovery duration applies to an individual
+test object, not full application disaster recovery.
 
 ## Repository Structure
 
@@ -132,12 +159,17 @@ A centralized CloudWatch dashboard provides visibility into request volume, erro
 | `terraform/monitoring.tf` | CloudWatch alarms and dashboard |
 | `terraform/notifications.tf` | SNS notification infrastructure |
 | `terraform/availability.tf` | Endpoint availability monitoring |
+| `terraform/budgets.tf` | AWS cost governance configuration |
+| `terraform/budgets-import.tf` | Declarative budget resource import |
+| `docs/architecture.md` | Detailed infrastructure architecture |
+| `docs/recovery-test.md` | Controlled recovery exercise report |
+| `docs/runbooks/` | Operational procedures and incident response |
 
 ## Local Development
 
 ### Prerequisites
 
-- Node.js 22.22.0 or later
+- Node.js 24 (recommended; matches the CI/CD environment)
 - npm
 - Git
 
@@ -319,15 +351,59 @@ The project has been validated through:
 
 A genuine production outage has not been intentionally introduced. Long-term availability and performance measurements are still being collected.
 
+## Operational Documentation
+
+### Architecture and Engineering Reports
+
+- [Architecture Documentation](docs/architecture.md)
+- [S3 Recovery Exercise Report](docs/recovery-test.md)
+
+### Operational Runbooks
+
+| Runbook | Purpose |
+|---|---|
+| [Production Deployment](docs/runbooks/deployment.md) | Application delivery and validation |
+| [Application Rollback](docs/runbooks/rollback.md) | Recovery from faulty releases |
+| [S3 Object Recovery](docs/runbooks/s3-recovery.md) | Version-based object restoration |
+| [Incident Response](docs/runbooks/incident-response.md) | Incident investigation and mitigation |
+| [Terraform Operations](docs/runbooks/terraform-operations.md) | Infrastructure and state management |
+| [Cost Management](docs/runbooks/cost-management.md) | Budget monitoring and cost optimization |
+
+## Engineering Results
+
+| Capability | Result |
+|---|---|
+| AWS hosting migration | Successful |
+| Cross-account domain recovery | Successful |
+| OIDC-based deployment | Successful |
+| Terraform remote state and locking | Implemented |
+| Infrastructure drift validation | Passed at last verification |
+| Monitoring and alerting | Implemented and exercised |
+| Cost governance | Four budget notification thresholds |
+| Controlled S3 object recovery | 5 seconds |
+| Restored object integrity | SHA-256 and byte-level match |
+| Operational runbooks | 6 documented procedures |
+
+## Architectural Limitations
+
+- The architecture uses a single-region S3 origin.
+- Full application and regional disaster recovery have not been tested.
+- Terraform infrastructure changes require manual execution.
+- Obsolete S3 objects are not automatically removed during deployment.
+- AWS Budgets provides notifications rather than a hard spending cap.
+- Long-term uptime, latency, and quantified cost savings have not been established.
+
 ## Future Improvements
 
-- Implement AWS Budgets and cost forecasting notifications.
-- Expand cost allocation and resource tagging.
-- Further strengthen CI/CD security and dependency management.
-- Review IAM permissions for additional least-privilege improvements.
-- Develop detailed architecture diagrams.
-- Expand operational runbooks and incident response documentation.
-- Develop additional independent cloud infrastructure projects.
+- Automated Terraform validation and planning.
+- Automated security and dependency scanning.
+- Application-level synthetic monitoring.
+- S3 lifecycle and retention policy optimization.
+- Automated application rollback.
+- Formal recovery time and recovery point objectives.
+- Independent backup and regional disaster recovery strategies.
+
+These improvements are outside the current project scope.
 
 ## About Me
 
